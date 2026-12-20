@@ -1,22 +1,14 @@
-"use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import moment from "moment";
-import _ from "lodash";
-import { supabase, type Product } from "@/lib/supabase";
+import { listProducts } from "@/lib/catalog";
 import { money } from "@/lib/cart";
+import { deliveryDay } from "@/lib/format";
+import ProductImage from "@/components/ProductImage";
 
-export default function Home() {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [tag, setTag] = useState<string>("all");
-  const [delivery, setDelivery] = useState("");
-
-  useEffect(() => {
-    supabase.from("products").select("*").order("id").then(({ data }) => setProducts(data ?? []));
-    setDelivery(moment().add(2, "days").format("dddd D MMMM"));
-  }, []);
-
-  const tags = ["all", ..._.uniq(_.flatMap(products, "tags"))];
+export default async function Home({ searchParams }: PageProps<"/">) {
+  const { tag: raw } = await searchParams;
+  const tag = typeof raw === "string" ? raw : "all";
+  const products = await listProducts();
+  const tags = ["all", ...new Set(products.flatMap((p) => p.tags))];
   const shown = tag === "all" ? products : products.filter((p) => p.tags.includes(tag));
 
   return (
@@ -24,25 +16,25 @@ export default function Home() {
       <section className="hero">
         <div>
           <h1>Dinner, sorted. Chef recipes, measured and delivered.</h1>
-          <p>Pick your kits by Sunday night. Order today and it arrives on {delivery}.</p>
+          <p>Pick your kits by Sunday night. Order today and it arrives on {deliveryDay()}.</p>
           <a className="btn" href="#menu">See this week&apos;s menu</a>
         </div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/miso-salmon-bowl.jpg" alt="Miso salmon bowl from above" />
+        <ProductImage image="/images/miso-salmon-bowl.jpg" alt="Miso salmon bowl from above" sizes="(max-width: 820px) 100vw, 520px" priority />
       </section>
 
       <section id="menu">
         <h2>This week&apos;s menu</h2>
-        <div className="chips">
+        <nav className="chips" aria-label="Filter the menu">
           {tags.map((t) => (
-            <button key={t} className={"chip" + (t === tag ? " on" : "")} onClick={() => setTag(t)}>{t}</button>
+            <Link key={t} href={t === "all" ? "/#menu" : `/?tag=${t}#menu`} scroll={false} className={"chip" + (t === tag ? " on" : "")} aria-current={t === tag ? "true" : undefined}>
+              {t}
+            </Link>
           ))}
-        </div>
+        </nav>
         <div className="grid">
           {shown.map((p) => (
             <Link key={p.id} href={`/product/${p.slug}`} className="card">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.image} alt={p.name} />
+              <ProductImage image={p.image} alt={p.name} sizes="(max-width: 600px) 100vw, (max-width: 1100px) 50vw, 360px" />
               <div className="body">
                 <h3>{p.name}</h3>
                 <span className="meta">{p.prep_minutes} min · {p.calories} kcal</span>

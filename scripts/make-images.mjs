@@ -43,7 +43,7 @@ function svg(name, d) {
 </svg>`;
 }
 
-mkdirSync('public/images', { recursive: true });
+mkdirSync('assets/originals', { recursive: true });
 for (const [name, d] of Object.entries(dishes)) {
   // grain, so the photos weigh what real unoptimised photos weigh
   const noise = Buffer.alloc(W * H * 3);
@@ -53,6 +53,6 @@ for (const [name, d] of Object.entries(dishes)) {
   await sharp(Buffer.from(svg(name, d)))
     .composite([{ input: grain, blend: 'overlay' }])
     .jpeg({ quality: 95, chromaSubsampling: '4:4:4' })
-    .toFile(`public/images/${name}.jpg`);
+    .toFile(`assets/originals/${name}.jpg`);
   console.log('wrote', name);
 }
