@@ -48,3 +48,9 @@ next-env.d.ts
 
 # lighthouse raw runs
 /audit/*/runs/
+
+# workers build
+/dist/
+.wrangler/
+/.cloudflare/
+/.vinext/
