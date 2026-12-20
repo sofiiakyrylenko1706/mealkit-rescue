@@ -1,25 +1,20 @@
-"use client";
-import { useEffect, useState } from "react";
+import { notFound, redirect } from "next/navigation";
 import moment from "moment";
 import _ from "lodash";
-import { supabase, type Order } from "@/lib/supabase";
+import { currentUser } from "@/lib/supabase/server";
+import type { Order } from "@/lib/supabase";
 import { money } from "@/lib/cart";
 
-export default function Admin() {
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [allowed, setAllowed] = useState<boolean | null>(null);
+export default async function Admin() {
+  const { supabase, user } = await currentUser();
+  if (!user) redirect("/login?next=/admin");
 
-  useEffect(() => {
-    supabase.auth.getUser().then(async ({ data }) => {
-      if (!data.user) return setAllowed(false);
-      const { data: p } = await supabase.from("profiles").select("is_admin").eq("id", data.user.id).single();
-      setAllowed(!!p?.is_admin);
-    });
-    supabase.from("orders").select("*").order("created_at", { ascending: false }).then(({ data }) => setOrders(data ?? []));
-  }, []);
+  // Decided on the server before any order is loaded. RLS enforces the same rule in the database.
+  const { data: me } = await supabase.from("profiles").select("is_admin").eq("id", user.id).single();
+  if (!me?.is_admin) notFound();
 
-  if (allowed === null) return <p className="page-head muted">Loading…</p>;
-  if (!allowed) return <p className="page-head">Admins only.</p>;
+  const { data } = await supabase.from("orders").select("*").order("created_at", { ascending: false });
+  const orders = (data ?? []) as Order[];
 
   return (
     <>

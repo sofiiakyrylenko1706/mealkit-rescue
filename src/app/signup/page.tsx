@@ -1,38 +1,23 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { useActionState } from "react";
+import { signup } from "../login/actions";
 
 export default function Signup() {
-  const router = useRouter();
-  const [form, setForm] = useState({ full_name: "", email: "", password: "" });
-  const [error, setError] = useState("");
-  const [sent, setSent] = useState(false);
+  const [result, action, pending] = useActionState(signup, null);
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    const { data, error } = await supabase.auth.signUp({
-      email: form.email,
-      password: form.password,
-      options: { data: { full_name: form.full_name } },
-    });
-    if (error) return setError(error.message);
-    if (data.session) router.push("/account");
-    else setSent(true);
-  }
-
-  if (sent) return <div className="auth panel"><h2>Check your email</h2><p className="muted" style={{ marginTop: 10 }}>We sent a confirmation link to {form.email}.</p></div>;
+  if (result === "CHECK_EMAIL")
+    return <div className="auth panel"><h2>Check your email</h2><p className="muted" style={{ marginTop: 10 }}>We sent you a confirmation link.</p></div>;
 
   return (
     <div className="auth panel">
       <h2>Create an account</h2>
-      <form className="stack" onSubmit={submit} style={{ marginTop: 18 }}>
-        <label>Full name<input required value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></label>
-        <label>Email<input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
-        <label>Password<input type="password" required minLength={6} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></label>
-        {error && <p className="err">{error}</p>}
-        <button className="btn">Create account</button>
+      <form className="stack" action={action} style={{ marginTop: 18 }}>
+        <label>Full name<input name="full_name" autoComplete="name" required /></label>
+        <label>Email<input name="email" type="email" autoComplete="email" required /></label>
+        <label>Password<input name="password" type="password" autoComplete="new-password" required minLength={8} /></label>
+        {result && <p className="err" role="alert">{result}</p>}
+        <button className="btn" disabled={pending}>{pending ? "Creating…" : "Create account"}</button>
         <p className="muted">Have an account? <Link href="/login">Log in</Link></p>
       </form>
     </div>
