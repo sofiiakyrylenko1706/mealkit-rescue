@@ -1,9 +1,8 @@
 import { notFound, redirect } from "next/navigation";
-import moment from "moment";
-import _ from "lodash";
 import { currentUser } from "@/lib/supabase/server";
 import type { Order } from "@/lib/supabase";
 import { money } from "@/lib/cart";
+import { stamp } from "@/lib/format";
 
 export default async function Admin() {
   const { supabase, user } = await currentUser();
@@ -18,13 +17,13 @@ export default async function Admin() {
 
   return (
     <>
-      <div className="page-head"><h1>Orders</h1><p className="muted">{orders.length} orders · {money(_.sumBy(orders, "total_cents"))} revenue</p></div>
+      <div className="page-head"><h1>Orders</h1><p className="muted">{orders.length} orders · {money(orders.reduce((n, o) => n + o.total_cents, 0))} revenue</p></div>
       <div className="panel">
         <table>
           <thead><tr><th>#</th><th>Customer</th><th>Address</th><th>Total</th><th>Placed</th></tr></thead>
           <tbody>
             {orders.map((o) => (
-              <tr key={o.id}><td>{o.id}</td><td>{o.full_name}<div className="muted">{o.email}</div></td><td>{o.address}</td><td>{money(o.total_cents)}</td><td>{moment(o.created_at).format("D MMM, HH:mm")}</td></tr>
+              <tr key={o.id}><td>{o.id}</td><td>{o.full_name}<div className="muted">{o.email}</div></td><td>{o.address}</td><td>{money(o.total_cents)}</td><td>{stamp(o.created_at)}</td></tr>
             ))}
           </tbody>
         </table>

@@ -1,0 +1,10 @@
+{
+  "url": "http://localhost:3313/",
+  "runs": 5,
+  "performance": 55,
+  "lcp_s": 6.57,
+  "fcp_s": 0.78,
+  "tbt_ms": 985,
+  "cls": 0,
+  "page_kb": 8812
+}

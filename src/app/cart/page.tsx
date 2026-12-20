@@ -1,10 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import ProductImage from "@/components/ProductImage";
 import { getCart, saveCart, cartTotal, money, type CartLine } from "@/lib/cart";
 
 export default function CartPage() {
   const [lines, setLines] = useState<CartLine[]>([]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- cart lives in localStorage, read after mount
   useEffect(() => setLines(getCart()), []);
 
   function setQty(slug: string, qty: number) {
@@ -23,8 +25,7 @@ export default function CartPage() {
           <ul className="lines">
             {lines.map((l) => (
               <li key={l.slug}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={l.image} alt="" />
+                <ProductImage image={l.image} alt="" sizes="72px" />
                 <div><b>{l.name}</b><div className="muted">{money(l.price_cents)} each</div></div>
                 <span className="qty">
                   <button aria-label={`One less ${l.name}`} onClick={() => setQty(l.slug, l.qty - 1)}>−</button>

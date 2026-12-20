@@ -1,5 +1,3 @@
-import _ from "lodash";
-
 export type CartLine = { slug: string; name: string; image: string; price_cents: number; qty: number };
 
 const KEY = "mealkit-cart";
@@ -7,7 +5,8 @@ const KEY = "mealkit-cart";
 export function getCart(): CartLine[] {
   if (typeof window === "undefined") return [];
   try {
-    return JSON.parse(localStorage.getItem(KEY) || "[]");
+    const parsed = JSON.parse(localStorage.getItem(KEY) || "[]");
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
   }
@@ -20,14 +19,14 @@ export function saveCart(lines: CartLine[]) {
 
 export function addToCart(line: Omit<CartLine, "qty">, qty = 1) {
   const cart = getCart();
-  const found = _.find(cart, { slug: line.slug });
+  const found = cart.find((l) => l.slug === line.slug);
   if (found) found.qty += qty;
   else cart.push({ ...line, qty });
   saveCart(cart);
 }
 
 export function cartTotal(lines: CartLine[]) {
-  return _.sumBy(lines, (l) => l.price_cents * l.qty);
+  return lines.reduce((sum, l) => sum + l.price_cents * l.qty, 0);
 }
 
 export function money(cents: number) {
