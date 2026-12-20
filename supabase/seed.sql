@@ -34,3 +34,14 @@ begin
     (ana, 'ana@mealkit.test', 'Ana Ortega', '+44 7700 900111', '14 Elm Row, Leeds LS2 7AB', '[{"slug":"lentil-dal","name":"Red lentil dal","qty":3,"price_cents":990}]', 2970, 'paid', now() - interval '1 day'),
     (ben, 'ben@mealkit.test', 'Ben Walsh', '+44 7700 900222', '3 Harbour Lane, Bristol BS1 4QA', '[{"slug":"beef-tacos","name":"Smoky beef tacos","qty":1,"price_cents":1450},{"slug":"green-curry","name":"Thai green curry","qty":1,"price_cents":1290}]', 2740, 'delivered', now() - interval '4 days');
 end $$;
+
+-- Staff account for /admin (added on day 2; is_admin can only be set here or in the dashboard).
+do $$
+declare sam uuid := 'c3c3c3c3-0000-4000-8000-000000000003';
+begin
+  insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change)
+  values ('00000000-0000-0000-0000-000000000000', sam, 'authenticated', 'authenticated', 'sam@mealkit.test', extensions.crypt('mealkit-demo', extensions.gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}', '{"full_name":"Sam Reid"}', now(), now(), '', '', '', '');
+  insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+  values (gen_random_uuid(), sam, sam::text, jsonb_build_object('sub', sam::text, 'email', 'sam@mealkit.test', 'email_verified', true), 'email', now(), now(), now());
+  update public.profiles set is_admin = true where id = sam;
+end $$;
