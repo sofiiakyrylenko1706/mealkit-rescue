@@ -1,4 +1,3 @@
-"use client";
 import _ from "lodash";
 
 export type CartLine = { slug: string; name: string; image: string; price_cents: number; qty: number };
