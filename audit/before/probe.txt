@@ -1,0 +1,9 @@
+FAIL  Logged-out visitor cannot read orders  (3 orders with addresses returned)
+FAIL  Customer cannot read other customers' orders  (1 foreign orders returned)
+FAIL  Customer cannot read other profiles  (1 foreign profiles returned)
+FAIL  Customer cannot make themself admin
+FAIL  Customer cannot set their own order total  (order saved at £0.01)
+FAIL  Customer cannot change order status
+FAIL  Visitor cannot change menu prices
+
+0 of 7 attacks blocked
