@@ -6,7 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "node --env-file-if-exists=.env.local node_modules/vitest/vitest.mjs run",
+    "test:e2e": "playwright test",
+    "probe": "node --env-file=.env.local audit/probe.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
