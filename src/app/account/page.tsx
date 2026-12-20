@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
-import moment from "moment";
 import { currentUser } from "@/lib/supabase/server";
 import type { Order } from "@/lib/supabase";
 import { money } from "@/lib/cart";
+import { ago } from "@/lib/format";
 import ProfileForm from "./ProfileForm";
 import { logout } from "./actions";
 
@@ -32,7 +32,7 @@ export default async function Account() {
                 {(orders as Order[]).map((o) => (
                   <tr key={o.id}>
                     <td>#{o.id}</td>
-                    <td>{moment(o.created_at).fromNow()}</td>
+                    <td>{ago(o.created_at)}</td>
                     <td>{o.items.map((i) => `${i.qty} × ${i.name}`).join(", ")}</td>
                     <td>{money(o.total_cents)}</td>
                     <td><span className="status">{o.status}</span></td>
