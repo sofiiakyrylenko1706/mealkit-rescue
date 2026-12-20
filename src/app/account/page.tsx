@@ -19,8 +19,9 @@ export default function Account() {
       if (!user) return router.push("/login");
       setEmail(user.email ?? "");
       setUid(user.id);
-      const { data: all } = await supabase.from("orders").select("*").order("created_at", { ascending: false });
-      setOrders((all ?? []).filter((o) => o.email === user.email));
+      // RLS returns only this customer's orders.
+      const { data: mine } = await supabase.from("orders").select("*").eq("user_id", user.id).order("created_at", { ascending: false });
+      setOrders(mine ?? []);
       const { data: p } = await supabase.from("profiles").select("*").eq("id", user.id).single();
       if (p) setProfile({ full_name: p.full_name ?? "", phone: p.phone ?? "", address: p.address ?? "" });
     });
