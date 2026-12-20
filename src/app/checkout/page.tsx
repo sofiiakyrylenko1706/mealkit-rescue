@@ -24,12 +24,13 @@ export default function Checkout() {
     e.preventDefault();
     setBusy(true);
     const { data: u } = await supabase.auth.getUser();
-    const { error } = await supabase.from("orders").insert({
-      user_id: u.user?.id ?? null,
-      ...form,
-      items: lines.map((l) => ({ slug: l.slug, name: l.name, qty: l.qty, price_cents: l.price_cents })),
-      total_cents: cartTotal(lines), // TODO stripe
-      status: "paid",
+    // Prices and the total are worked out by the database (place_order), not here.
+    const { error } = await supabase.rpc("place_order", {
+      p_items: lines.map((l) => ({ slug: l.slug, qty: l.qty })),
+      p_full_name: form.full_name,
+      p_address: form.address,
+      p_phone: form.phone,
+      p_email: form.email,
     });
     setBusy(false);
     if (error) return setError(error.message);
