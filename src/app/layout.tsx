@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
+import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
+
+// Self-hosted at build time, swaps in without blocking text.
+const serif = Fraunces({ subsets: ["latin"], weight: ["600", "800"], variable: "--font-serif", display: "swap" });
+const sans = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Mealkit Studio",
@@ -9,11 +14,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
-      <head>
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;800&family=Inter:wght@300;400;500;600;700;800;900&display=block" rel="stylesheet" />
-      </head>
+    <html lang="en" className={`${serif.variable} ${sans.variable}`}>
       <body>
         <Header />
         <main>{children}</main>
